@@ -13,11 +13,12 @@ Respuesta exitosa (`200`):
   "indicator": "venta",
   "rate": 445.67,
   "effectiveDate": "2026-12-14",
-  "fetchedAt": "2026-12-15T05:30:00.000Z"
+  "fetchedAt": "2026-12-15T05:30:00.000Z",
+  "stale": false
 }
 ```
 
-`effectiveDate` conserva la fecha publicada por el BCCR. `fetchedAt` es la hora de consulta en ISO-8601. La tasa es una referencia informativa, no una cotización garantizada.
+`effectiveDate` conserva la fecha publicada por el BCCR. `fetchedAt` es la hora de consulta en ISO-8601. `stale` es `true` cuando `effectiveDate` es anterior a la fecha actual de Costa Rica; de lo contrario es `false`. La tasa es una referencia informativa, no una cotización garantizada.
 
 Errores:
 

@@ -108,7 +108,22 @@ test('consulta el indicador 318 con el contrato SDDE y normaliza la respuesta', 
     rate: 445.67,
     effectiveDate: '2026-12-14',
     fetchedAt: FIXED_NOW.toISOString(),
+    stale: false,
   })
+})
+
+test('marca como desactualizada una tasa con fecha efectiva anterior a la fecha de Costa Rica', async () => {
+  const payload = validBccrPayload()
+  payload.datos[0].series[0].fecha = '2026-12-13'
+
+  const result = await fetchExchangeRate({
+    token: TOKEN,
+    clock: () => new Date(FIXED_NOW),
+    fetcher: async () => jsonResponse(payload),
+  })
+
+  assert.equal(result.effectiveDate, '2026-12-13')
+  assert.equal(result.stale, true)
 })
 
 test('rechaza la consulta si falta la credencial sin llamar al BCCR', async () => {
@@ -209,6 +224,7 @@ test('el endpoint responde con contrato normalizado y no expone el token', async
     rate: number
     effectiveDate: string
     fetchedAt: string
+    stale: boolean
   }
   assert.deepEqual(response.body, {
     baseCurrency: 'USD',
@@ -217,6 +233,7 @@ test('el endpoint responde con contrato normalizado y no expone el token', async
     rate: 445.67,
     effectiveDate: '2026-12-14',
     fetchedAt: body.fetchedAt,
+    stale: false,
   })
   assert.match(body.fetchedAt, /^\d{4}-\d{2}-\d{2}T.+Z$/)
   assert.equal(JSON.stringify(response.body).includes(TOKEN), false)

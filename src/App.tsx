@@ -42,28 +42,28 @@ function App() {
     <main className="min-h-screen px-5 py-8 sm:px-8 sm:py-12">
       <div className="mx-auto flex min-h-[calc(100vh-6rem)] w-full max-w-5xl flex-col">
         <header className="flex items-center justify-between">
-          <a href="/" className="flex items-center gap-3" aria-label="Tipo de cambio, inicio">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-emerald-950 text-white">
+          <a
+            href="/"
+            className="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-800"
+            aria-label="Tipo de cambio, inicio"
+          >
+            <span className="flex size-10 items-center justify-center rounded-xl bg-blue-950 text-white">
               <CircleDollarSign size={22} strokeWidth={1.8} />
             </span>
             <span className="text-sm font-semibold tracking-tight text-slate-900">
-              cambio<span className="text-emerald-700">claro</span>
+              Chino<span className="text-blue-700">X</span>Change
             </span>
           </a>
-          <span className="rounded-full border border-slate-200 bg-white/70 px-3 py-1.5 text-xs font-medium text-slate-600">
-            Costa Rica
-          </span>
         </header>
 
         <section className="flex flex-1 items-center justify-center py-16">
           <div className="w-full max-w-xl">
             <div className="mb-8 text-center">
-              <p className="mb-3 text-sm font-medium text-emerald-800">Compra de dólares</p>
               <h1 className="text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
-                Tu cambio,<br className="sm:hidden" /> claro y sencillo.
+                Compra dólares
               </h1>
               <p className="mx-auto mt-4 max-w-md text-base leading-7 text-slate-600">
-                Indica cuántos dólares deseas comprar y mira cuánto pagarías en colones.
+                Escribe la cantidad de dólares que quieres comprar y calcula el total aproximado a pagar en colones. Luego coordina la compra por WhatsApp.
               </p>
             </div>
 
@@ -71,7 +71,7 @@ function App() {
               <div className="rounded-2xl bg-slate-50 p-5 sm:p-6">
                 <div className="mb-3 flex items-center justify-between text-sm text-slate-500">
                   <label htmlFor="amount">Cantidad que compras</label>
-                  <span className="font-medium text-slate-700">USD · Dólar</span>
+                  <span className="font-medium text-slate-700">USD</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-2xl font-medium text-slate-400" aria-hidden="true">$</span>
@@ -88,41 +88,42 @@ function App() {
                     onBlur={handleAmountBlur}
                     aria-invalid={showAmountError}
                     aria-describedby={showAmountError ? 'amount-error' : undefined}
-                    className="w-full min-w-0 bg-transparent text-4xl font-medium tracking-tight text-slate-900 outline-none placeholder:text-slate-300 focus-visible:ring-2 focus-visible:ring-emerald-700 sm:text-5xl"
+                    className="w-full min-w-0 bg-transparent text-4xl font-medium tracking-tight text-slate-900 outline-none placeholder:text-slate-300 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 sm:text-5xl"
                   />
                 </div>
                 {showAmountError && (
                   <p id="amount-error" className="mt-2 text-sm text-rose-800" role="alert">
                     {amountIsTooLarge
-                      ? 'No se puede calcular ese monto. Revisa la cantidad.'
-                      : 'Ingresa una cantidad USD positiva y válida. Usa un solo separador decimal.'}
+                      ? 'Ese monto es demasiado grande para calcularlo.'
+                      : 'Escribe una cantidad válida. Usa un solo punto o coma decimal.'}
                   </p>
                 )}
               </div>
 
               <div className="relative z-10 -my-3 flex justify-center">
-                <span className="flex size-10 items-center justify-center rounded-xl border-4 border-white bg-emerald-50 text-emerald-800">
+                <span className="flex size-10 items-center justify-center rounded-xl border-4 border-white bg-blue-50 text-blue-800">
                   <ArrowDown size={16} aria-hidden="true" />
                 </span>
               </div>
 
               <div className="rounded-2xl bg-slate-50 p-5 sm:p-6">
                 <div className="mb-3 flex items-center justify-between text-sm text-slate-500">
-                  <span>Total estimado que pagas</span>
-                  <span className="font-medium text-slate-700">CRC · Colón</span>
+                  <span id="estimated-total-label">Total estimado a pagar</span>
+                  <span className="font-medium text-slate-700">CRC</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-2xl font-medium text-slate-400" aria-hidden="true">₡</span>
-                  <p
+                  <output
+                    htmlFor="amount"
                     className={`text-4xl font-medium tracking-tight sm:text-5xl ${
                       estimatedCrc === null ? 'text-slate-300' : 'text-slate-900'
                     }`}
-                    aria-label="Total estimado en colones"
+                    aria-labelledby="estimated-total-label"
                     aria-live="polite"
                     aria-atomic="true"
                   >
                     {estimatedCrc === null ? '—' : formatEsCrAmount(estimatedCrc)}
-                  </p>
+                  </output>
                 </div>
               </div>
 
@@ -134,7 +135,7 @@ function App() {
                   aria-busy="true"
                 >
                   <LoaderCircle className="shrink-0 animate-spin" size={17} aria-hidden="true" />
-                  <p>Consultando la tasa ofrecida…</p>
+                  <p>Cargando tipo de cambio…</p>
                 </div>
               )}
 
@@ -153,10 +154,10 @@ function App() {
 
               {state.status === 'success' && appliedExchangeRate && (
                 <section
-                  className="mt-6 rounded-xl border border-emerald-100 bg-emerald-50/70 px-4 py-3.5 text-sm leading-5 text-emerald-950"
-                  aria-label="Tasa aplicada de hoy"
+                  className="mt-6 rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-3.5 text-sm leading-5 text-blue-950"
+                  aria-label="Tipo de cambio aplicado"
                 >
-                  <p className="font-semibold">Tasa de hoy usada en el cálculo</p>
+                  <p className="font-semibold">Tipo de cambio aplicado</p>
                   <p className="mt-1 text-lg font-semibold">
                     ₡{rateFormatter.format(appliedExchangeRate.appliedRate)} CRC por USD
                   </p>
@@ -169,7 +170,7 @@ function App() {
                   role="status"
                   aria-live="polite"
                 >
-                  Tasa ofrecida no disponible.
+                  Tipo de cambio no disponible.
                 </div>
               )}
 
@@ -179,7 +180,7 @@ function App() {
                   role="status"
                   aria-live="polite"
                 >
-                  Tasa ofrecida no disponible temporalmente.
+                  La tasa está desactualizada. No se puede calcular por ahora.
                 </div>
               )}
 
@@ -188,7 +189,7 @@ function App() {
                   href={whatsappLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-emerald-800 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+                  className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-blue-800 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
                 >
                   Coordinar compra por WhatsApp
                 </a>
@@ -204,13 +205,13 @@ function App() {
             </div>
 
             <p className="mt-5 text-center text-xs leading-5 text-slate-500">
-              Calculadora informativa. El monto final puede variar según la tasa aplicada.
+              El total es aproximado. Confirma el monto al coordinar por WhatsApp.
             </p>
           </div>
         </section>
 
         <footer className="flex items-center justify-center border-t border-slate-200/80 pt-5 text-xs text-slate-500">
-          Compra de dólares pagando en colones · Costa Rica
+          Compras en USD · Pagas en CRC · Costa Rica
         </footer>
       </div>
     </main>

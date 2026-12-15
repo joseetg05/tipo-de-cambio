@@ -16,8 +16,7 @@ describe('createWhatsAppContactLink', () => {
       `https://wa.me/50688887777?text=${encodeURIComponent(
         'Hola, quiero comprar dólares. Cantidad: 1,25 USD. ' +
           'Tipo de cambio aplicado: ₡447,00 CRC por USD. ' +
-          'Total estimado a pagar: ₡558,75. ' +
-          'Me gustaría coordinar la compra. ¡Gracias!',
+          'Total estimado a pagar: ₡558,75. ',
       )}`,
     )
   })
@@ -28,9 +27,10 @@ describe('createWhatsAppContactLink', () => {
     expect(link).not.toBeNull()
     const encodedMessage = new URL(link!).searchParams.get('text')
     expect(encodedMessage).toContain('dólares')
-    expect(encodedMessage).toContain('¡Gracias!')
+    expect(encodedMessage).toContain('Total estimado a pagar:')
+    expect(encodedMessage).not.toContain('¡Gracias!')
     expect(link).toContain('%C3%B3')
-    expect(link).toContain('%C2%A1')
+    expect(link).toContain('%3A')
   })
 
   it.each([

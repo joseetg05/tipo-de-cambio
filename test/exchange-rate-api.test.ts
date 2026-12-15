@@ -26,6 +26,18 @@ function validBccrPayload() {
   }
 }
 
+function currentCostaRicaDate(): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Costa_Rica',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date())
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]))
+
+  return `${values.year}-${values.month}-${values.day}`
+}
+
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -205,8 +217,11 @@ test('el endpoint rechaza métodos distintos de GET sin contactar al BCCR', asyn
 })
 
 test('el endpoint responde con contrato normalizado y no expone el token', async () => {
+  const effectiveDate = currentCostaRicaDate()
+  const payload = validBccrPayload()
+  payload.datos[0].series[0].fecha = effectiveDate
   const originalFetch = globalThis.fetch
-  globalThis.fetch = async () => jsonResponse(validBccrPayload())
+  globalThis.fetch = async () => jsonResponse(payload)
   const response = mockHttpResponse()
 
   try {
@@ -231,7 +246,7 @@ test('el endpoint responde con contrato normalizado y no expone el token', async
     quoteCurrency: 'CRC',
     indicator: 'venta',
     rate: 445.67,
-    effectiveDate: '2026-12-14',
+    effectiveDate,
     fetchedAt: body.fetchedAt,
     stale: false,
   })

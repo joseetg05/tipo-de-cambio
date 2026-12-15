@@ -6,6 +6,7 @@ import {
   formatEsCrAmount,
   parseUsdAmount,
 } from './services/usdPurchaseCalculator'
+import { createConfiguredWhatsAppContactLink } from './services/whatsappContact'
 
 const rateFormatter = new Intl.NumberFormat('es-CR', {
   minimumFractionDigits: 2,
@@ -21,6 +22,14 @@ function App() {
   const estimatedCrc = appliedExchangeRate && usdAmount !== null
     ? calculateCrcTotal(usdAmount, appliedExchangeRate.appliedRate)
     : null
+  const whatsappLink =
+    usdAmount !== null && appliedExchangeRate !== null && estimatedCrc !== null
+      ? createConfiguredWhatsAppContactLink(
+          usdAmount,
+          appliedExchangeRate.appliedRate,
+          estimatedCrc,
+        )
+      : null
   const amountIsTooLarge =
     hasEditedAmount && usdAmount !== null && appliedExchangeRate !== null && estimatedCrc === null
   const showAmountError = hasEditedAmount && (usdAmount === null || amountIsTooLarge)
@@ -172,6 +181,25 @@ function App() {
                 >
                   Tasa ofrecida no disponible temporalmente.
                 </div>
+              )}
+
+              {whatsappLink ? (
+                <a
+                  href={whatsappLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-emerald-800 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+                >
+                  Coordinar compra por WhatsApp
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="mt-6 inline-flex w-full cursor-not-allowed items-center justify-center rounded-xl bg-slate-200 px-4 py-3 text-sm font-semibold text-slate-500"
+                >
+                  Coordinar compra por WhatsApp
+                </button>
               )}
             </div>
 

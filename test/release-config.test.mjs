@@ -45,3 +45,9 @@ test('el README documenta configuración local, pruebas y despliegue HTTPS', asy
   assert.match(readme, /URL HTTPS/)
   assert.match(readme, /360–390 px/)
 })
+
+test('el handler serverless importa módulos JavaScript con extensión compatible con Node', async () => {
+  const handler = await readProjectFile('api/exchange-rate.ts')
+
+  assert.match(handler, /from ['"]\.\/bccr\.js['"]/)
+})

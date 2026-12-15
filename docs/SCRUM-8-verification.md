@@ -11,7 +11,7 @@ npm run lint
 
 `check:release` compila, ejecuta las pruebas y busca en los archivos generados los valores de secretos disponibles en el entorno y en los archivos `.env` locales. Las pruebas del endpoint usan respuestas BCCR simuladas; no necesitan token ni contactan al servicio real. Las pruebas de WhatsApp comprueban el enlace y su contenido sin abrirlo ni enviar mensajes.
 
-Resultado en esta revisión: `check:release` pasó (16 pruebas Node y 76 pruebas Vitest), `lint` pasó y el bundle no contenía el nombre de la credencial BCCR ni valores secretos locales.
+Resultado en esta revisión: `check:release` pasó (17 pruebas Node y 76 pruebas Vitest), `lint` pasó y el bundle no contenía el nombre de la credencial BCCR ni valores secretos locales.
 
 ## Verificación manual pendiente
 

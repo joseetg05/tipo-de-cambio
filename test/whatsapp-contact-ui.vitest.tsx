@@ -60,10 +60,11 @@ describe('WhatsApp contact action', () => {
     expect(new URL(href!).hostname).toBe('wa.me')
     expect(new URL(href!).pathname).toBe('/50688887777')
     expect(new URL(href!).searchParams.get('text')).toContain('Cantidad: 1,25 USD')
+    expect(new URL(href!).searchParams.get('text')).toContain('quiero comprar USD')
     expect(new URL(href!).searchParams.get('text')).toContain(
       'Tipo de cambio aplicado: ₡447,00 CRC por USD',
     )
-    expect(new URL(href!).searchParams.get('text')).toContain('Total estimado a pagar: ₡558,75')
+    expect(new URL(href!).searchParams.get('text')).toContain('CRC a pagar (estimación): ₡558,75')
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
     expect(screen.getByLabelText('Total estimado a pagar')).toHaveTextContent('558,75')

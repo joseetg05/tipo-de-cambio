@@ -11,6 +11,8 @@ describe('parseUsdAmount', () => {
     ['12.5', 12.5],
     ['12,5', 12.5],
     [' 0,25 ', 0.25],
+    ['1\u00a0000,00', 1000],
+    ['1\u00a0234,56', 1234.56],
   ])('parses %s as a positive USD amount', (input, expected) => {
     expect(parseUsdAmount(input)).toBe(expected)
   })
@@ -25,6 +27,7 @@ describe('parseUsdAmount', () => {
     '1.2.3',
     '1,2,3',
     '1 000',
+    '12\u00a034,56',
     '1e3',
     '9'.repeat(400),
   ])('rejects invalid USD amount %s', (input) => {
@@ -53,5 +56,9 @@ describe('calculateCrcTotal', () => {
   it('formats floating-point artifacts with exactly two es-CR decimals', () => {
     expect(formatEsCrAmount(0.1 + 0.2)).toBe('0,30')
     expect(formatEsCrAmount(447)).toBe('447,00')
+  })
+
+  it('formats large amounts with the es-CR grouping separator', () => {
+    expect(formatEsCrAmount(1234.56)).toBe('1\u00a0234,56')
   })
 })

@@ -14,13 +14,32 @@ npm install
 npm run dev
 ```
 
-## Verificación
+Para desarrollo local con el endpoint del BCCR, copia `.env.example` a `.env.local` y configura `BCCR_API_TOKEN` en ese archivo. Configura también `VITE_WHATSAPP_PHONE` con el número público del negocio, solo dígitos en formato internacional. `.env.local` está excluido de Git. No compartas su contenido.
+
+El servidor Vite expone `/api/exchange-rate` localmente. La aplicación no requiere una llamada real de WhatsApp para probar el enlace; este solo prepara un mensaje para revisión manual.
+
+## Pruebas y verificación
 
 ```bash
+npm test
 npm run lint
 npm run build
+npm run check:release
 npm run preview
 ```
+
+`npm run check:release` compila la aplicación, ejecuta las pruebas y busca en el bundle los valores de variables secretas disponibles en el entorno y en los archivos `.env` locales ignorados por Git. No imprime los valores encontrados. Las pruebas del endpoint simulan las respuestas del BCCR y no requieren una credencial real.
+
+Antes de publicar, verifica manualmente la interfaz en un móvil (por ejemplo, 360–390 px de ancho) y escritorio (1280 px o más): cálculo y validación, cambio del total al editar, error/reintento del endpoint, tasa desactualizada y enlace de WhatsApp. Comprueba que no haya desbordamiento horizontal ni controles inaccesibles por teclado. No envíes el mensaje de WhatsApp.
+
+## Despliegue en Vercel
+
+1. Importa el repositorio en Vercel y conserva el comando de compilación `npm run build` y el directorio de salida `dist`.
+2. En la configuración del proyecto agrega `BCCR_API_TOKEN` como variable privada para Production y Preview. No uses el prefijo `VITE_`. Agrega `VITE_WHATSAPP_PHONE` con el número público en formato internacional.
+3. Despliega y abre la URL HTTPS generada. Verifica la página y solicita `https://<deployment>/api/exchange-rate`; comprueba una respuesta válida, indicador `venta` y que no incluya credenciales.
+4. Repite la verificación en el deployment que se entregará. Una compilación local no confirma que el servicio esté desplegado ni que HTTPS y las variables estén configuradas en producción.
+
+Si no hay acceso al proveedor o a una URL de despliegue, registra ese bloqueo y no consideres completada la verificación de producción.
 
 ## Tecnologías
 

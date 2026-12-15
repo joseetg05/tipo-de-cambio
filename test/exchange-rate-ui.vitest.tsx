@@ -25,8 +25,8 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('App exchange rate states', () => {
-  it('muestra la tasa ofrecida sin mostrar la referencia ni sus metadatos', async () => {
+describe('App purchase calculator and exchange-rate states', () => {
+  it('calculates USD to CRC, shows only the applied rate, and updates as the amount changes', async () => {
     let resolveResponse!: (response: Response) => void
     const fetchMock = vi.fn().mockReturnValue(
       new Promise<Response>((resolve) => {
@@ -37,21 +37,52 @@ describe('App exchange rate states', () => {
 
     render(<App />)
 
-    expect(screen.getByText('Colones a dólares')).toBeInTheDocument()
-    expect(screen.getByText('Pagas')).toBeInTheDocument()
-    expect(screen.getByText('CRC · Colón')).toBeInTheDocument()
-    expect(screen.getByText('USD · Dólar')).toBeInTheDocument()
-    expect(screen.getByLabelText('Monto en colones')).toBeDisabled()
+    expect(screen.getByText('Compra de dólares')).toBeInTheDocument()
+    expect(screen.getByLabelText('Cantidad que compras')).toBeEnabled()
     expect(screen.getByRole('status')).toHaveTextContent('Consultando la tasa ofrecida')
+
+    const amountInput = screen.getByLabelText('Cantidad que compras')
+    fireEvent.change(amountInput, { target: { value: '1.25' } })
+    expect(screen.getByLabelText('Total estimado en colones')).toHaveTextContent('—')
+
     resolveResponse(jsonResponse(validQuote))
 
-    expect(await screen.findByText('Tasa ofrecida')).toBeInTheDocument()
-    expect(screen.getByText('₡447 CRC = 1 USD')).toBeInTheDocument()
-    expect(screen.queryByText('₡445,67 CRC = 1 USD')).not.toBeInTheDocument()
+    expect(await screen.findByText('Tasa de hoy usada en el cálculo')).toBeInTheDocument()
+    expect(screen.getByText('₡447,00 CRC por USD')).toBeInTheDocument()
+    expect(screen.getByLabelText('Total estimado en colones')).toHaveTextContent('558,75')
+    expect(screen.queryByText('Tasa base BCCR')).not.toBeInTheDocument()
+    expect(screen.queryByText('₡445,67 CRC por USD')).not.toBeInTheDocument()
     expect(screen.queryByText(/BCCR|Indicador|Margen estimado|Fecha efectiva|Consultado/)).not.toBeInTheDocument()
+
+    fireEvent.blur(amountInput)
+    expect(amountInput).toHaveValue('1,25')
+
+    fireEvent.change(amountInput, { target: { value: '2' } })
+    expect(screen.getByLabelText('Total estimado en colones')).toHaveTextContent('894,00')
   })
 
-  it('muestra un error recuperable y permite reintentar', async () => {
+  it.each(['', '0', '-1', 'abc', '1,2.3', '1.2.3'])(
+    'rejects invalid amount %s without showing a calculated total',
+    async (amount) => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(validQuote)))
+
+      render(<App />)
+      await screen.findByText('Tasa de hoy usada en el cálculo')
+
+      const amountInput = screen.getByLabelText('Cantidad que compras')
+      if (amount === '') {
+        fireEvent.change(amountInput, { target: { value: '1' } })
+      }
+      fireEvent.change(amountInput, {
+        target: { value: amount },
+      })
+
+      expect(screen.getByRole('alert')).toHaveTextContent('Ingresa una cantidad USD positiva y válida')
+      expect(screen.getByLabelText('Total estimado en colones')).toHaveTextContent('—')
+    },
+  )
+
+  it('shows a recoverable error and allows retrying', async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse({ error: 'internal detail' }, 502))
@@ -61,13 +92,15 @@ describe('App exchange rate states', () => {
     render(<App />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo consultar el tipo de cambio')
+    expect(screen.getByLabelText('Total estimado en colones')).toHaveTextContent('—')
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
 
-    expect(await screen.findByText('₡447 CRC = 1 USD')).toBeInTheDocument()
+    expect(await screen.findByText('₡447,00 CRC por USD')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(screen.getByLabelText('Total estimado en colones')).toHaveTextContent('—')
   })
 
-  it('oculta la tasa cuando la referencia está desactualizada', async () => {
+  it('hides both rates and the total when the reference is stale', async () => {
     const staleQuote: ExchangeRateQuote = { ...validQuote, stale: true }
     delete staleQuote.fetchedAt
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(staleQuote)))
@@ -75,10 +108,10 @@ describe('App exchange rate states', () => {
     render(<App />)
 
     expect(await screen.findByText('Tasa ofrecida no disponible temporalmente.')).toBeInTheDocument()
-    expect(screen.queryByText('₡445,67 CRC = 1 USD')).not.toBeInTheDocument()
-    expect(screen.queryByText('₡447 CRC = 1 USD')).not.toBeInTheDocument()
-    expect(screen.queryByText(/BCCR|Indicador|Margen|Fecha efectiva|Consultado/)).not.toBeInTheDocument()
-    expect(screen.getByLabelText('Monto en colones')).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Calcular conversión' })).toBeDisabled()
+    expect(screen.queryByText('₡445,67 CRC por USD')).not.toBeInTheDocument()
+    expect(screen.queryByText('₡447,00 CRC por USD')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Indicador|Margen|Fecha efectiva|Consultado/)).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Cantidad que compras')).toBeEnabled()
+    expect(screen.getByLabelText('Total estimado en colones')).toHaveTextContent('—')
   })
 })

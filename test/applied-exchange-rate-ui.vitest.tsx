@@ -34,11 +34,15 @@ describe('App without an applied-rate configuration', () => {
 
     render(<App />)
 
-    expect(screen.getByText('Tasa ofrecida no disponible.')).toBeInTheDocument()
-    expect(screen.queryByText('Tasa base BCCR')).not.toBeInTheDocument()
+    expect(screen.getByText('Tipo de cambio no disponible.')).toBeInTheDocument()
+    expect(screen.queryByText(/BCCR|Indicador|Fecha de referencia|Referencia/)).not.toBeInTheDocument()
     expect(screen.queryByText('₡445,67 CRC por USD')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Tipo de cambio aplicado' })).not.toBeInTheDocument()
     expect(screen.getByLabelText('Cantidad que compras')).toBeEnabled()
-    expect(screen.getByLabelText('Total estimado en colones')).toHaveTextContent('—')
+    expect(screen.getByLabelText('Total estimado a pagar')).toHaveTextContent('—')
+    expect(
+      screen.getByRole('button', { name: 'Coordinar compra por WhatsApp' }),
+    ).toBeDisabled()
   })
 
   it('updates the total when the applied rate changes', () => {
@@ -59,7 +63,7 @@ describe('App without an applied-rate configuration', () => {
       target: { value: '2' },
     })
 
-    expect(screen.getByLabelText('Total estimado en colones')).toHaveTextContent('894,00')
+    expect(screen.getByLabelText('Total estimado a pagar')).toHaveTextContent('894,00')
 
     vi.mocked(useExchangeRate).mockReturnValue({
       state: { status: 'success', quote: validQuote },
@@ -74,6 +78,6 @@ describe('App without an applied-rate configuration', () => {
     rerender(<App />)
 
     expect(screen.getByText('₡450,00 CRC por USD')).toBeInTheDocument()
-    expect(screen.getByLabelText('Total estimado en colones')).toHaveTextContent('900,00')
+    expect(screen.getByLabelText('Total estimado a pagar')).toHaveTextContent('900,00')
   })
 })

@@ -49,6 +49,11 @@ describe('WhatsApp contact action', () => {
       target: { value: '1.25' },
     })
 
+    expect(screen.getByRole('region', { name: 'Tipo de cambio aplicado' })).toHaveTextContent(
+      '₡447,00 CRC por USD',
+    )
+    expect(screen.queryByText(/BCCR|Indicador|Fecha de referencia|Referencia/)).not.toBeInTheDocument()
+
     const link = screen.getByRole('link', { name: 'Coordinar compra por WhatsApp' })
     const href = link.getAttribute('href')
     expect(href).not.toBeNull()
@@ -61,7 +66,7 @@ describe('WhatsApp contact action', () => {
     expect(new URL(href!).searchParams.get('text')).toContain('Total estimado a pagar: ₡558,75')
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(screen.getByLabelText('Total estimado en colones')).toHaveTextContent('558,75')
+    expect(screen.getByLabelText('Total estimado a pagar')).toHaveTextContent('558,75')
   })
 
   it('disables the action for an invalid amount', () => {

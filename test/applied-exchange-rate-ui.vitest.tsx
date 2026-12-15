@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ExchangeRateQuote } from '../src/types/exchangeRate'
 
@@ -24,7 +24,7 @@ afterEach(() => {
 })
 
 describe('App without an applied-rate configuration', () => {
-  it('shows a generic unavailable message and blocks the total', () => {
+  it('shows only a generic unavailable message', () => {
     vi.mocked(useExchangeRate).mockReturnValue({
       state: { status: 'success', quote: validQuote },
       retry: vi.fn(),
@@ -35,45 +35,9 @@ describe('App without an applied-rate configuration', () => {
     render(<App />)
 
     expect(screen.getByText('Tasa ofrecida no disponible.')).toBeInTheDocument()
-    expect(screen.queryByText('Tasa base BCCR')).not.toBeInTheDocument()
-    expect(screen.queryByText('₡445,67 CRC por USD')).not.toBeInTheDocument()
-    expect(screen.getByLabelText('Cantidad que compras')).toBeEnabled()
-    expect(screen.getByLabelText('Total estimado en colones')).toHaveTextContent('—')
-  })
-
-  it('updates the total when the applied rate changes', () => {
-    const retry = vi.fn()
-    vi.mocked(useExchangeRate).mockReturnValue({
-      state: { status: 'success', quote: validQuote },
-      retry,
-      usableQuote: validQuote,
-      appliedExchangeRate: {
-        referenceRate: 445.67,
-        appliedRate: 447,
-        increasePercent: 0.35,
-      },
-    })
-
-    const { rerender } = render(<App />)
-    fireEvent.change(screen.getByLabelText('Cantidad que compras'), {
-      target: { value: '2' },
-    })
-
-    expect(screen.getByLabelText('Total estimado en colones')).toHaveTextContent('894,00')
-
-    vi.mocked(useExchangeRate).mockReturnValue({
-      state: { status: 'success', quote: validQuote },
-      retry,
-      usableQuote: validQuote,
-      appliedExchangeRate: {
-        referenceRate: 445.67,
-        appliedRate: 450,
-        increasePercent: 0.35,
-      },
-    })
-    rerender(<App />)
-
-    expect(screen.getByText('₡450,00 CRC por USD')).toBeInTheDocument()
-    expect(screen.getByLabelText('Total estimado en colones')).toHaveTextContent('900,00')
+    expect(screen.queryByText('₡445,67 CRC = 1 USD')).not.toBeInTheDocument()
+    expect(screen.queryByText('Indicador 318 · Venta')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Monto en colones')).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Calcular conversión' })).toBeDisabled()
   })
 })

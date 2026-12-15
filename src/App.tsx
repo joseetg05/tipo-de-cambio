@@ -1,33 +1,12 @@
-import { ArrowDown, CircleDollarSign, LoaderCircle } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowDown, ArrowLeftRight, CircleDollarSign, LoaderCircle } from 'lucide-react'
 import { useExchangeRate } from './hooks/useExchangeRate'
-import {
-  calculateCrcTotal,
-  formatEsCrAmount,
-  parseUsdAmount,
-} from './services/usdPurchaseCalculator'
 
-const rateFormatter = new Intl.NumberFormat('es-CR', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
+const appliedRateFormatter = new Intl.NumberFormat('es-CR', {
+  maximumFractionDigits: 0,
 })
 
 function App() {
   const { state, retry, appliedExchangeRate } = useExchangeRate()
-  const [usdInput, setUsdInput] = useState('')
-  const [hasEditedAmount, setHasEditedAmount] = useState(false)
-
-  const usdAmount = parseUsdAmount(usdInput)
-  const estimatedCrc = appliedExchangeRate && usdAmount !== null
-    ? calculateCrcTotal(usdAmount, appliedExchangeRate.appliedRate)
-    : null
-  const amountIsTooLarge =
-    hasEditedAmount && usdAmount !== null && appliedExchangeRate !== null && estimatedCrc === null
-  const showAmountError = hasEditedAmount && (usdAmount === null || amountIsTooLarge)
-
-  const handleAmountBlur = () => {
-    if (usdAmount !== null) setUsdInput(formatEsCrAmount(usdAmount))
-  }
 
   return (
     <main className="min-h-screen px-5 py-8 sm:px-8 sm:py-12">
@@ -49,71 +28,49 @@ function App() {
         <section className="flex flex-1 items-center justify-center py-16">
           <div className="w-full max-w-xl">
             <div className="mb-8 text-center">
-              <p className="mb-3 text-sm font-medium text-emerald-800">Compra de dólares</p>
+              <p className="mb-3 text-sm font-medium text-emerald-800">Colones a dólares</p>
               <h1 className="text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
                 Tu cambio,<br className="sm:hidden" /> claro y sencillo.
               </h1>
               <p className="mx-auto mt-4 max-w-md text-base leading-7 text-slate-600">
-                Indica cuántos dólares deseas comprar y mira cuánto pagarías en colones.
+                Paga en colones y recibe dólares a la tasa ofrecida.
               </p>
             </div>
 
             <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_24px_80px_-40px_rgba(15,23,42,0.28)] sm:p-8">
               <div className="rounded-2xl bg-slate-50 p-5 sm:p-6">
                 <div className="mb-3 flex items-center justify-between text-sm text-slate-500">
-                  <label htmlFor="amount">Cantidad que compras</label>
-                  <span className="font-medium text-slate-700">USD · Dólar</span>
+                  <label htmlFor="amount">Pagas</label>
+                  <span className="font-medium text-slate-700">CRC · Colón</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl font-medium text-slate-400" aria-hidden="true">$</span>
+                  <span className="text-2xl font-medium text-slate-400">₡</span>
                   <input
                     id="amount"
                     type="text"
                     inputMode="decimal"
-                    placeholder="0,00"
-                    value={usdInput}
-                    onChange={(event) => {
-                      setUsdInput(event.target.value)
-                      setHasEditedAmount(true)
-                    }}
-                    onBlur={handleAmountBlur}
-                    aria-invalid={showAmountError}
-                    aria-describedby={showAmountError ? 'amount-error' : undefined}
-                    className="w-full min-w-0 bg-transparent text-4xl font-medium tracking-tight text-slate-900 outline-none placeholder:text-slate-300 focus-visible:ring-2 focus-visible:ring-emerald-700 sm:text-5xl"
+                    placeholder="0"
+                    className="w-full min-w-0 bg-transparent text-4xl font-medium tracking-tight text-slate-900 outline-none placeholder:text-slate-300 sm:text-5xl"
+                    aria-label="Monto en colones"
+                    disabled
                   />
                 </div>
-                {showAmountError && (
-                  <p id="amount-error" className="mt-2 text-sm text-rose-800" role="alert">
-                    {amountIsTooLarge
-                      ? 'No se puede calcular ese monto. Revisa la cantidad.'
-                      : 'Ingresa una cantidad USD positiva y válida. Usa un solo separador decimal.'}
-                  </p>
-                )}
               </div>
 
               <div className="relative z-10 -my-3 flex justify-center">
                 <span className="flex size-10 items-center justify-center rounded-xl border-4 border-white bg-emerald-50 text-emerald-800">
-                  <ArrowDown size={16} aria-hidden="true" />
+                  <ArrowDown size={16} />
                 </span>
               </div>
 
               <div className="rounded-2xl bg-slate-50 p-5 sm:p-6">
                 <div className="mb-3 flex items-center justify-between text-sm text-slate-500">
-                  <span>Total estimado que pagas</span>
-                  <span className="font-medium text-slate-700">CRC · Colón</span>
+                  <span>Recibes</span>
+                  <span className="font-medium text-slate-700">USD · Dólar</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl font-medium text-slate-400" aria-hidden="true">₡</span>
-                  <p
-                    className={`text-4xl font-medium tracking-tight sm:text-5xl ${
-                      estimatedCrc === null ? 'text-slate-300' : 'text-slate-900'
-                    }`}
-                    aria-label="Total estimado en colones"
-                    aria-live="polite"
-                    aria-atomic="true"
-                  >
-                    {estimatedCrc === null ? '—' : formatEsCrAmount(estimatedCrc)}
-                  </p>
+                  <span className="text-2xl font-medium text-slate-400">$</span>
+                  <p className="text-4xl font-medium tracking-tight text-slate-300 sm:text-5xl">—</p>
                 </div>
               </div>
 
@@ -143,20 +100,21 @@ function App() {
               )}
 
               {state.status === 'success' && appliedExchangeRate && (
-                <section
+                <div
                   className="mt-6 rounded-xl border border-emerald-100 bg-emerald-50/70 px-4 py-3.5 text-sm leading-5 text-emerald-950"
-                  aria-label="Tasa aplicada de hoy"
+                  role="status"
+                  aria-live="polite"
                 >
-                  <p className="font-semibold">Tasa de hoy usada en el cálculo</p>
+                  <p className="font-semibold">Tasa ofrecida</p>
                   <p className="mt-1 text-lg font-semibold">
-                    ₡{rateFormatter.format(appliedExchangeRate.appliedRate)} CRC por USD
+                    ₡{appliedRateFormatter.format(appliedExchangeRate.appliedRate)} CRC = 1 USD
                   </p>
-                </section>
+                </div>
               )}
 
               {state.status === 'success' && !appliedExchangeRate && (
                 <div
-                  className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm text-amber-950"
+                  className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm leading-5 text-amber-950"
                   role="status"
                   aria-live="polite"
                 >
@@ -166,13 +124,22 @@ function App() {
 
               {state.status === 'stale' && (
                 <div
-                  className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm text-amber-950"
+                  className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm leading-5 text-amber-950"
                   role="status"
                   aria-live="polite"
                 >
                   Tasa ofrecida no disponible temporalmente.
                 </div>
               )}
+
+              <button
+                type="button"
+                disabled
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-950 px-5 py-3.5 text-sm font-semibold text-white opacity-50"
+              >
+                <ArrowLeftRight size={17} />
+                Calcular conversión
+              </button>
             </div>
 
             <p className="mt-5 text-center text-xs leading-5 text-slate-500">
@@ -182,7 +149,7 @@ function App() {
         </section>
 
         <footer className="flex items-center justify-center border-t border-slate-200/80 pt-5 text-xs text-slate-500">
-          Compra de dólares pagando en colones · Costa Rica
+          Conversión de colones a dólares · Costa Rica
         </footer>
       </div>
     </main>

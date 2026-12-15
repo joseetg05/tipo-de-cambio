@@ -22,6 +22,7 @@ export interface ExchangeRate {
   rate: number
   effectiveDate: string
   fetchedAt: string
+  stale: boolean
 }
 
 interface BccrSeriesPoint {
@@ -48,7 +49,7 @@ function isISODate(value: unknown): value is string {
   return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value
 }
 
-function costaRicaDate(date: Date): string {
+function costaRicaDate(date: Date, separator = '/'): string {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/Costa_Rica',
     year: 'numeric',
@@ -57,7 +58,7 @@ function costaRicaDate(date: Date): string {
   }).formatToParts(date)
   const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]))
 
-  return `${values.year}/${values.month}/${values.day}`
+  return `${values.year}${separator}${values.month}${separator}${values.day}`
 }
 
 function parseBccrResponse(payload: unknown): BccrSeriesPoint {
@@ -104,7 +105,9 @@ export async function fetchExchangeRate({
     throw new ExchangeRateError(503, 'BCCR credentials are not configured')
   }
 
-  const date = costaRicaDate(clock())
+  const now = clock()
+  const date = costaRicaDate(now)
+  const effectiveDateCutoff = costaRicaDate(now, '-')
   const url = new URL(BCCR_SERIES_URL)
   url.searchParams.set('fechaInicio', date)
   url.searchParams.set('fechaFin', date)
@@ -143,6 +146,7 @@ export async function fetchExchangeRate({
     indicator: 'venta',
     rate: point.valorDatoPorPeriodo,
     effectiveDate: point.fecha,
-    fetchedAt: clock().toISOString(),
+    fetchedAt: now.toISOString(),
+    stale: point.fecha < effectiveDateCutoff,
   }
 }

@@ -1,33 +1,12 @@
-import { ArrowDown, ArrowLeftRight, ArrowUpRight, CircleDollarSign, LoaderCircle } from 'lucide-react'
+import { ArrowDown, ArrowLeftRight, CircleDollarSign, LoaderCircle } from 'lucide-react'
 import { useExchangeRate } from './hooks/useExchangeRate'
 
-const rateFormatter = new Intl.NumberFormat('es-CR', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
+const appliedRateFormatter = new Intl.NumberFormat('es-CR', {
+  maximumFractionDigits: 0,
 })
-
-const effectiveDateFormatter = new Intl.DateTimeFormat('es-CR', {
-  dateStyle: 'long',
-  timeZone: 'UTC',
-})
-
-const fetchedAtFormatter = new Intl.DateTimeFormat('es-CR', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'America/Costa_Rica',
-})
-
-function formatEffectiveDate(value: string) {
-  return effectiveDateFormatter.format(new Date(`${value}T00:00:00.000Z`))
-}
-
-function formatFetchedAt(value: string) {
-  return fetchedAtFormatter.format(new Date(value))
-}
 
 function App() {
-  const { state, retry } = useExchangeRate()
-  const quote = state.status === 'success' || state.status === 'stale' ? state.quote : null
+  const { state, retry, appliedExchangeRate } = useExchangeRate()
 
   return (
     <main className="min-h-screen px-5 py-8 sm:px-8 sm:py-12">
@@ -49,30 +28,30 @@ function App() {
         <section className="flex flex-1 items-center justify-center py-16">
           <div className="w-full max-w-xl">
             <div className="mb-8 text-center">
-              <p className="mb-3 text-sm font-medium text-emerald-800">Dólares a colones</p>
+              <p className="mb-3 text-sm font-medium text-emerald-800">Colones a dólares</p>
               <h1 className="text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
                 Tu cambio,<br className="sm:hidden" /> claro y sencillo.
               </h1>
               <p className="mx-auto mt-4 max-w-md text-base leading-7 text-slate-600">
-                Consulta el tipo de cambio de referencia y calcula tu conversión.
+                Paga en colones y recibe dólares a la tasa ofrecida.
               </p>
             </div>
 
             <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_24px_80px_-40px_rgba(15,23,42,0.28)] sm:p-8">
               <div className="rounded-2xl bg-slate-50 p-5 sm:p-6">
                 <div className="mb-3 flex items-center justify-between text-sm text-slate-500">
-                  <label htmlFor="amount">Envías</label>
-                  <span className="font-medium text-slate-700">USD · Dólar</span>
+                  <label htmlFor="amount">Pagas</label>
+                  <span className="font-medium text-slate-700">CRC · Colón</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl font-medium text-slate-400">$</span>
+                  <span className="text-2xl font-medium text-slate-400">₡</span>
                   <input
                     id="amount"
                     type="text"
                     inputMode="decimal"
-                    placeholder="0.00"
+                    placeholder="0"
                     className="w-full min-w-0 bg-transparent text-4xl font-medium tracking-tight text-slate-900 outline-none placeholder:text-slate-300 sm:text-5xl"
-                    aria-label="Monto en dólares"
+                    aria-label="Monto en colones"
                     disabled
                   />
                 </div>
@@ -87,10 +66,10 @@ function App() {
               <div className="rounded-2xl bg-slate-50 p-5 sm:p-6">
                 <div className="mb-3 flex items-center justify-between text-sm text-slate-500">
                   <span>Recibes</span>
-                  <span className="font-medium text-slate-700">CRC · Colón</span>
+                  <span className="font-medium text-slate-700">USD · Dólar</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl font-medium text-slate-400">₡</span>
+                  <span className="text-2xl font-medium text-slate-400">$</span>
                   <p className="text-4xl font-medium tracking-tight text-slate-300 sm:text-5xl">—</p>
                 </div>
               </div>
@@ -103,7 +82,7 @@ function App() {
                   aria-busy="true"
                 >
                   <LoaderCircle className="shrink-0 animate-spin" size={17} aria-hidden="true" />
-                  <p>Consultando la tasa de venta del BCCR…</p>
+                  <p>Consultando la tasa ofrecida…</p>
                 </div>
               )}
 
@@ -120,31 +99,36 @@ function App() {
                 </div>
               )}
 
-              {quote && (
+              {state.status === 'success' && appliedExchangeRate && (
                 <div
-                  className={`mt-6 flex items-start gap-3 rounded-xl border px-4 py-3.5 text-sm leading-5 ${
-                    quote.stale
-                      ? 'border-amber-200 bg-amber-50 text-amber-950'
-                      : 'border-emerald-100 bg-emerald-50/70 text-emerald-950'
-                  }`}
+                  className="mt-6 rounded-xl border border-emerald-100 bg-emerald-50/70 px-4 py-3.5 text-sm leading-5 text-emerald-950"
                   role="status"
                   aria-live="polite"
                 >
-                  <ArrowUpRight size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
-                  <div>
-                    <p className="font-semibold">Tipo de cambio de venta BCCR</p>
-                    <p className="mt-1 text-lg font-semibold">
-                      1 USD = ₡{rateFormatter.format(quote.rate)} CRC
-                    </p>
-                    <p>Indicador 318 · Venta</p>
-                    <p>Fecha efectiva: {formatEffectiveDate(quote.effectiveDate)}</p>
-                    {quote.fetchedAt && <p>Consultado: {formatFetchedAt(quote.fetchedAt)}</p>}
-                    {quote.stale && (
-                      <p className="mt-2 font-semibold">
-                        Dato desactualizado. No disponible para cálculo o contacto.
-                      </p>
-                    )}
-                  </div>
+                  <p className="font-semibold">Tasa ofrecida</p>
+                  <p className="mt-1 text-lg font-semibold">
+                    ₡{appliedRateFormatter.format(appliedExchangeRate.appliedRate)} CRC = 1 USD
+                  </p>
+                </div>
+              )}
+
+              {state.status === 'success' && !appliedExchangeRate && (
+                <div
+                  className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm leading-5 text-amber-950"
+                  role="status"
+                  aria-live="polite"
+                >
+                  Tasa ofrecida no disponible.
+                </div>
+              )}
+
+              {state.status === 'stale' && (
+                <div
+                  className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm leading-5 text-amber-950"
+                  role="status"
+                  aria-live="polite"
+                >
+                  Tasa ofrecida no disponible temporalmente.
                 </div>
               )}
 
@@ -165,7 +149,7 @@ function App() {
         </section>
 
         <footer className="flex items-center justify-center border-t border-slate-200/80 pt-5 text-xs text-slate-500">
-          Tipo de cambio de referencia · Costa Rica
+          Conversión de colones a dólares · Costa Rica
         </footer>
       </div>
     </main>

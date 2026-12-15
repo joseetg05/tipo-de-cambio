@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { deriveAppliedExchangeRate } from '../services/appliedExchangeRate'
 import { getExchangeRate } from '../services/exchangeRate'
 import type { ExchangeRateQuote } from '../types/exchangeRate'
 
@@ -36,6 +37,7 @@ export function useExchangeRate() {
 
   const retry = useCallback(() => setAttempt((previous) => previous + 1), [])
   const usableQuote = state.status === 'success' ? state.quote : null
+  const appliedExchangeRate = deriveAppliedExchangeRate(usableQuote)
 
-  return { state, retry, usableQuote }
+  return { state, retry, usableQuote, appliedExchangeRate }
 }

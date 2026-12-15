@@ -33,6 +33,10 @@ describe('useExchangeRate', () => {
     expect(result.current.state.status).toBe('loading')
     await waitFor(() => expect(result.current.state.status).toBe('success'))
     expect(result.current.usableQuote).toMatchObject({ rate: 445.67, stale: false })
+    expect(result.current.appliedExchangeRate).toMatchObject({
+      referenceRate: 445.67,
+      appliedRate: 447,
+    })
   })
 
   it('permite reintentar después de un error', async () => {
@@ -61,5 +65,6 @@ describe('useExchangeRate', () => {
 
     await waitFor(() => expect(result.current.state.status).toBe('stale'))
     expect(result.current.usableQuote).toBeNull()
+    expect(result.current.appliedExchangeRate).toBeNull()
   })
 })

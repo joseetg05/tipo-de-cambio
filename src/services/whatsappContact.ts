@@ -23,9 +23,9 @@ export function createWhatsAppContactLink(
   }
 
   const message =
-    `Hola, quiero comprar dólares. Cantidad: ${formatEsCrAmount(usdAmount)} USD. ` +
+    `Hola, quiero comprar USD. Cantidad: ${formatEsCrAmount(usdAmount)} USD. ` +
     `Tipo de cambio aplicado: ₡${formatEsCrAmount(appliedRate)} CRC por USD. ` +
-    `Total estimado a pagar: ₡${formatEsCrAmount(totalCrc)}. `
+    `CRC a pagar (estimación): ₡${formatEsCrAmount(totalCrc)}. `
 
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
 }

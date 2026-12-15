@@ -33,4 +33,15 @@ test('el proyecto ofrece comandos repetibles para test, lint, build y release', 
   assert.equal(packageJson.scripts.lint, 'eslint .')
   assert.match(packageJson.scripts.build, /tsc -b && vite build/)
   assert.match(packageJson.scripts['check:release'], /npm run build/)
+  assert.match(packageJson.scripts['check:release'], /scripts\/check-client-bundle\.mjs$/)
+})
+
+test('el README documenta configuración local, pruebas y despliegue HTTPS', async () => {
+  const readme = await readProjectFile('README.md')
+
+  assert.match(readme, /BCCR_API_TOKEN/)
+  assert.match(readme, /VITE_WHATSAPP_PHONE/)
+  assert.match(readme, /npm run check:release/)
+  assert.match(readme, /URL HTTPS/)
+  assert.match(readme, /360–390 px/)
 })

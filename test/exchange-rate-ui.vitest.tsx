@@ -97,6 +97,23 @@ describe('App purchase calculator and exchange-rate states', () => {
     },
   )
 
+  it('keeps a large USD amount valid after formatting it on blur', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(validQuote)))
+
+    render(<App />)
+    await screen.findByRole('region', { name: 'Tipo de cambio aplicado' })
+
+    const amountInput = screen.getByLabelText('Cantidad que compras')
+    fireEvent.change(amountInput, { target: { value: '1234.56' } })
+    expect(screen.getByLabelText('Total estimado a pagar')).toHaveTextContent('551 848,32')
+
+    fireEvent.blur(amountInput)
+
+    expect(amountInput).toHaveValue('1\u00a0234,56')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Total estimado a pagar')).toHaveTextContent('551 848,32')
+  })
+
   it('shows a recoverable error and allows retrying', async () => {
     const fetchMock = vi
       .fn()

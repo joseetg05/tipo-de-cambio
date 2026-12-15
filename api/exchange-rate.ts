@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from './vercel-types.ts'
-import { ExchangeRateError, fetchExchangeRate } from './bccr.ts'
+import { ExchangeRateError, fetchExchangeRate } from './bccr.js'
 
 export default async function handler(
   request: VercelRequest,
